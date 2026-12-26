@@ -19,7 +19,7 @@ import org.json.JSONObject
  */
 object Reports {
     /** The relay; empty until it runs, and then only Send logs (the share sheet) is offered. */
-    const val RELAY = "https://tiviate-reports.tiviate-report-relay.workers.dev"
+    const val RELAY = app.tiviate.BuildConfig.REPORT_RELAY
 
     /** The relay in use (tests point it at their own server). */
     @Volatile var relay: String = RELAY

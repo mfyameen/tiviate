@@ -15,20 +15,26 @@ android {
     // Google Play builds (-Pplay) are TVphile: the same code under Play's own name, icon (src/play/res) and package
     // (com.amitdevstudio.couchwave, kept from its first name, Couchwave TV), targeting Android 16 as new Play apps must.
     val play = project.hasProperty("play")
+    // Personal builds of this fork (-Pcable) install beside the official app, never self-update and never
+    // contact the official app's report and sync relays.
+    val cable = project.hasProperty("cable")
     defaultConfig {
-        applicationId = if (play) "com.amitdevstudio.couchwave" else "app.tiviate"
+        applicationId = if (play) "com.amitdevstudio.couchwave" else if (cable) "app.tiviate.cable" else "app.tiviate"
         minSdk = 24
         targetSdk = if (play) 36 else 35
         versionCode = 79
-        versionName = if (play) "1.4.0" else "0.9.28"
-        resValue("string", "app_name", if (play) "TVphile" else "Tiviate")
+        versionName = if (play) "1.4.0" else if (cable) "0.9.28-cable" else "0.9.28"
+        resValue("string", "app_name", if (play) "TVphile" else if (cable) "Tiviate Cable" else "Tiviate")
         testInstrumentationRunner = "app.tiviate.TiviateTestRunner"
         // Each instrumented test runs in a fresh process with cleared app data.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         // F-Droid builds (-Pfdroid) leave updates to F-Droid: no GitHub check and no install permission.
         // Google Play builds leave them to Play, and also go without donation links and starting with the TV.
-        buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("fdroid") && !play).toString())
+        buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("fdroid") && !play && !cable).toString())
         buildConfigField("boolean", "PLAY", play.toString())
+        fun relay(official: String) = "\"" + (if (cable) "https://disabled.invalid" else official) + "\""
+        buildConfigField("String", "REPORT_RELAY", relay("https://tiviate-reports.tiviate-report-relay.workers.dev"))
+        buildConfigField("String", "SYNC_SERVER", relay("https://tiviate-sync.tiviate-report-relay.workers.dev"))
     }
     if (project.hasProperty("fdroid")) sourceSets["release"].manifest.srcFile("src/fdroid/AndroidManifest.xml")
     if (play) {

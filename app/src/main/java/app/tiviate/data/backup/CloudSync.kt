@@ -367,7 +367,7 @@ class CloudStore(
 
     companion object {
         /** The relay (sync-relay); tests point it at a fake. */
-        @Volatile var server = "https://tiviate-sync.tiviate-report-relay.workers.dev"
+        @Volatile var server = app.tiviate.BuildConfig.SYNC_SERVER
         /** The relay refuses more (D1 keeps up to 2 MB in a value). */
         const val MAX_BYTES = 1_900_000
         private const val DAY_MS = 24 * 60 * 60_000L

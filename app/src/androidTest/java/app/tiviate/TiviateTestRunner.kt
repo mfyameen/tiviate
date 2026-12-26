@@ -3,6 +3,7 @@ package app.tiviate
 import android.app.Application
 import android.os.Bundle
 import androidx.test.runner.AndroidJUnitRunner
+import app.tiviate.data.GuideStyle
 import app.tiviate.ui.FormFactor
 import app.tiviate.ui.forcedFormFactor
 
@@ -24,6 +25,6 @@ class TiviateTestRunner : AndroidJUnitRunner() {
         super.callApplicationOnCreate(app)
         // An installed test APK counts as an update: after each "pm clear" every test would open on What's New.
         // Marked seen here; Release0928Test sets it lower itself to see the dialog.
-        kotlinx.coroutines.runBlocking { (app as TiviateApp).graph.settings.update { it.copy(seenVersionCode = BuildConfig.VERSION_CODE, guideStyle = if (cable) app.tiviate.data.GuideStyle.CABLE else it.guideStyle) } }
+        kotlinx.coroutines.runBlocking { (app as TiviateApp).graph.settings.update { it.copy(seenVersionCode = BuildConfig.VERSION_CODE, guideStyle = if (cable) GuideStyle.CABLE else it.guideStyle) } }
     }
 }

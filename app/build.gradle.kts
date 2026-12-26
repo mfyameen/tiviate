@@ -32,6 +32,7 @@ android {
         // Google Play builds leave them to Play, and also go without donation links and starting with the TV.
         buildConfigField("boolean", "SELF_UPDATE", (!project.hasProperty("fdroid") && !play && !cable).toString())
         buildConfigField("boolean", "PLAY", play.toString())
+        buildConfigField("boolean", "CABLE_GUIDE", cable.toString())
         fun relay(official: String) = "\"" + (if (cable) "https://disabled.invalid" else official) + "\""
         buildConfigField("String", "REPORT_RELAY", relay("https://tiviate-reports.tiviate-report-relay.workers.dev"))
         buildConfigField("String", "SYNC_SERVER", relay("https://tiviate-sync.tiviate-report-relay.workers.dev"))

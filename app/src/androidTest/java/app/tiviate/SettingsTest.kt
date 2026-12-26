@@ -103,6 +103,9 @@ class SettingsTest {
     fun restoreABackupOnATvOpensFoldersTheRemoteCanUse() {
         launchWith(xtream = false)
         val context = ApplicationProvider.getApplicationContext<TiviateApp>()
+        // The folder browser asks for storage access the first time; a fresh emulator would cover the app with that pop-up.
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+            .grantRuntimePermission(context.packageName, android.Manifest.permission.READ_EXTERNAL_STORAGE)
         val before = runBlocking { app.tiviate.data.backup.BackupFiles.list(context) }.map { it.uri }.toSet()
         try {
             rule.onNodeWithTag("section_other").activate()

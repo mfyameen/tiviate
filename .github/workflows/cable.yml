@@ -69,8 +69,7 @@ jobs:
           disable-animations: true
           script: >-
             ./gradlew :app:connectedDebugAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.class=app.tiviate.SettingsTest#restoreABackupOnATvOpensFoldersTheRemoteCanUse,app.tiviate.SettingsTest#remoteControlModeSwitchesUpDown
-            || { adb logcat -d -v brief AndroidRuntime:E TestRunner:V System.err:W ActivityTaskManager:I ActivityManager:W "*:S" | tail -250; exit 1; }
+            -Pandroid.testInstrumentationRunnerArguments.class=app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.SettingsTest
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

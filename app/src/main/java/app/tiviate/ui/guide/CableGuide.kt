@@ -166,7 +166,7 @@ internal fun CableProgrammeBlock(
                     contentDescription = if (replay) t("Catch-up") else t("Reminder set"), tint = CableStyle.Label, modifier = Modifier.size(14.dp),
                 )
             }
-            if (isNew && !empty) Text(t("New").uppercase(), maxLines = 1, style = CableStyle.text(11, FontWeight.Medium, CableStyle.Label))
+            if (isNew && !empty) Text(t("New").uppercase(), maxLines = 1, style = CableStyle.text(11, FontWeight.Medium, CableStyle.Label), modifier = Modifier.testTag("programme_new"))
             Text(title, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = CableStyle.text(if (empty) 14 else 18))
         }
     }

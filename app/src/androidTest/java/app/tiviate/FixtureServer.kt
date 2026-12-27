@@ -30,6 +30,8 @@ class FixtureServer {
 
     /** When true the Xtream account's status (max_connections) takes 3 s to answer. */
     @Volatile var slowAccount = false
+    /** Holds /list.m3u back, so keys can be pressed while the channels are still loading. */
+    @Volatile var slowList = false
 
     /**
      * When true the Xtream panel has a third live group, "Late Additions", whose only channel (Cobalt Movies) is in
@@ -175,6 +177,7 @@ class FixtureServer {
                     path == "/dav/tiviate-sync.json" && request.method == "PUT" -> { davFile = request.body.readUtf8(); MockResponse().setResponseCode(201) }
                     path == "/dav/tiviate-sync.json" -> davFile?.let { MockResponse().setBody(it) } ?: MockResponse().setResponseCode(404)
                     path == "/list.m3u" -> MockResponse().setBody(playlist())
+                        .apply { if (slowList) setHeadersDelay(8, java.util.concurrent.TimeUnit.SECONDS) }
                     // PR #27: one channel listed twice (two links, a multi-source list), then another channel.
                     // Reddit (Mi Box S): a plain MPEG-TS stream that doesn't state its frame rate (no master playlist).
                     path == "/ts.m3u" -> MockResponse().setBody("#EXTM3U\n#EXTINF:-1 group-title=\"News\",TS Channel\n${url("/hls/video/index.m3u8")}\n")

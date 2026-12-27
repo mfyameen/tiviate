@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.tiviate.data.GuideStyle
 import app.tiviate.data.SyncProgress
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -84,6 +85,22 @@ class CableGuideEdgeTest {
         rule.waitForIdle()
         repeat(4) { if (rule.onAllNodesWithTagExists("guide_screen")) { Remote.back(); rule.waitForIdle() } }
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("guide_screen") }
+    }
+
+    @Test
+    fun keysPressedWhileTheChannelsAreStillLoadingDoNoHarm() {
+        fixtures.slowList = true
+        val id = runBlocking { graph.playlists.addM3uUrl("Fixture", fixtures.url("/list.m3u"), null, null) }
+        runBlocking { graph.settings.update { it.copy(activePlaylistId = id, startFullscreen = true, guideStyle = GuideStyle.CABLE) } }
+        val loading = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
+            .launch { graph.playlists.sync(id).first { it is SyncProgress.Done || it is SyncProgress.Failed } }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitForIdle()
+        Remote.right(); Remote.down(); Remote.up(); Remote.left(); Remote.press(KeyEvent.KEYCODE_INFO)
+        org.junit.Assert.assertTrue("the keys were pressed during the load", loading.isActive)
+        runBlocking { loading.join() }
+        openGuide()
+        stillWorks()
     }
 
     @Test

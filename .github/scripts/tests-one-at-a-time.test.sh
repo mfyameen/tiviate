@@ -16,9 +16,20 @@ case "$*" in
   *) printf 'OK (0 tests)\r\n';;
 esac
 ADB
+sed -i 's/^case "\$\*" in/echo "$*" >> calls\ncase "$*" in/' "$t/adb"
 printf '#!/bin/sh\n' > "$t/gradlew"; chmod +x "$t/adb" "$t/gradlew"
 out=$(cd "$t" && PATH="$t:$PATH" TEST_TIMEOUT=1 bash "$here/tests-one-at-a-time.sh" a.B,c.D -e cable true)
 status=$?
 want=$'1/2 passed a.B#one\n2/2 no result in time, trying once more: c.D#two\n2/2 passed c.D#two\n2/2 passed'
-[ "$status" -eq 0 ] && [ "$out" = "$want" ] && { echo ok; exit 0; }
-printf 'FAILED (exit %s)\n%s\n' "$status" "$out"; exit 1
+[ "$status" -eq 0 ] && [ "$out" = "$want" ] || { printf 'FAILED (exit %s)\n%s\n' "$status" "$out"; exit 1; }
+
+# The whole suite in shards: only the listing is sharded, and an ignored test counts as skipped.
+rm -f "$t/calls"
+sed -i 's/\*"class c.D#two "\*) # hangs/*"class c.D#two "*) printf "OK (0 tests)\\r\\n";;\n  *"never"*) # hangs/' "$t/adb"
+out=$(cd "$t" && PATH="$t:$PATH" LIST_ARGS="-e numShards 2 -e shardIndex 1" bash "$here/tests-one-at-a-time.sh" all)
+status=$?
+want=$'1/2 passed a.B#one\n2/2 skipped c.D#two\n2/2 passed'
+[ "$status" -eq 0 ] && [ "$out" = "$want" ] &&
+  grep -q 'log true -e numShards 2 -e shardIndex 1 ' "$t/calls" && ! grep -q 'class all' "$t/calls" &&
+  ! grep 'class a.B#one' "$t/calls" | grep -q numShards && { echo ok; exit 0; }
+printf 'FAILED sharded (exit %s)\n%s\n' "$status" "$out"; cat "$t/calls"; exit 1

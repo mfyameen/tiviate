@@ -16,8 +16,12 @@ total=$(grep -c '#' <<<"$tests")
 n=0; failed=0
 for t in $tests; do
   n=$((n + 1))
-  adb shell pm clear "$app" </dev/null >/dev/null
-  out=$(timeout 300 adb shell am instrument -w -e class "$t" "$@" "$runner" </dev/null | tr -d '\r')
+  for attempt in 1 2; do
+    adb shell pm clear "$app" </dev/null >/dev/null
+    out=$(set -o pipefail; timeout "${TEST_TIMEOUT:-300}" adb shell am instrument -w -e class "$t" "$@" "$runner" </dev/null | tr -d '\r')
+    [ $? -eq 124 ] && [ "$attempt" -eq 1 ] || break
+    echo "$n/$total no result in time, trying once more: $t"
+  done
   if grep -q '^OK (1 test)' <<<"$out"; then
     echo "$n/$total passed $t"
   else

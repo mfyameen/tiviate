@@ -104,10 +104,12 @@ class SettingsTest {
         launchWith(xtream = false)
         val context = ApplicationProvider.getApplicationContext<TiviateApp>()
         // The folder browser asks for storage access the first time; a fresh emulator would cover the app with that pop-up.
-        // Through the shell: UiAutomation.grantRuntimePermission needs Android 9.
-        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
-            .executeShellCommand("pm grant ${context.packageName} ${android.Manifest.permission.READ_EXTERNAL_STORAGE}")
-            .use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
+        // Through the shell: UiAutomation.grantRuntimePermission needs Android 9, where saving the backup asks to write too.
+        for (permission in listOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+                .executeShellCommand("pm grant ${context.packageName} $permission")
+                .use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
+        }
         val before = runBlocking { app.tiviate.data.backup.BackupFiles.list(context) }.map { it.uri }.toSet()
         try {
             rule.onNodeWithTag("section_other").activate()

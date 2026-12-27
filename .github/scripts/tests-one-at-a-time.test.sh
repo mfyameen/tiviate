@@ -10,13 +10,15 @@ case "$*" in
   *"log true"*)
     status class=a.B test=one; code 1; status class=a.B test=one; code 0
     status test=two class=c.D; code 1; status test=two class=c.D; code 0;;
-  *"class a.B#one "*|*"class c.D#two "*) printf 'OK (1 test)\r\n';;
+  *"class c.D#two "*) # hangs the first time, as the emulator sometimes does
+    if [ -e hung ]; then printf 'OK (1 test)\r\n'; else : > hung; sleep 5; fi;;
+  *"class a.B#one "*) printf 'OK (1 test)\r\n';;
   *) printf 'OK (0 tests)\r\n';;
 esac
 ADB
 printf '#!/bin/sh\n' > "$t/gradlew"; chmod +x "$t/adb" "$t/gradlew"
-out=$(cd "$t" && PATH="$t:$PATH" bash "$here/tests-one-at-a-time.sh" a.B,c.D -e cable true)
+out=$(cd "$t" && PATH="$t:$PATH" TEST_TIMEOUT=1 bash "$here/tests-one-at-a-time.sh" a.B,c.D -e cable true)
 status=$?
-want=$'1/2 passed a.B#one\n2/2 passed c.D#two\n2/2 passed'
+want=$'1/2 passed a.B#one\n2/2 no result in time, trying once more: c.D#two\n2/2 passed c.D#two\n2/2 passed'
 [ "$status" -eq 0 ] && [ "$out" = "$want" ] && { echo ok; exit 0; }
 printf 'FAILED (exit %s)\n%s\n' "$status" "$out"; exit 1

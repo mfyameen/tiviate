@@ -204,7 +204,8 @@ internal fun CableGuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, s
             }
             if (nowInView) {
                 Column(Modifier.offset(x = nowSlotX).width(slotWidth * 0.76f).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                    Text(formatTime(nowMs), maxLines = 1, softWrap = false, modifier = Modifier.testTag("guide_now_time"), style = CableStyle.text(22, FontWeight.Light))
+                    // Without AM or PM, as a cable box shows it; the full time didn't fit with the group column open.
+                    Text(formatTime(nowMs).substringBefore(' ').substringBefore('\u202f'), maxLines = 1, softWrap = false, modifier = Modifier.testTag("guide_now_time"), style = CableStyle.text(22, FontWeight.Light))
                     Box(Modifier.padding(top = 2.dp).fillMaxWidth().height(3.dp).background(CableStyle.NowMarker))
                 }
             }

@@ -601,7 +601,7 @@ private fun GuideScreenBody() {
         // "Smaller video preview in the TV guide" leaves more rows of the guide in view (Reddit, 5 Dec 2026).
         val top = if (settings.guideSmallPreview) 0.25f else 0.4f
         if (cable) {
-            CableGuideTop(focusedShow, focusedChannel, if (settings.guideSmallPreview) 168.dp else 210.dp, preview.takeIf { !settings.guideOverlay })
+            CableGuideTop(focusedShow, focusedChannel, if (settings.guideSmallPreview) 150.dp else 210.dp, preview.takeIf { !settings.guideOverlay })
         } else {
             Row(Modifier.fillMaxWidth().weight(top).padding(start = Tokens.SafeMargin, end = Tokens.SafeMargin, top = 24.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                 if (!settings.guideOverlay) preview(Modifier.fillMaxHeight().aspectRatio(16f / 9f))

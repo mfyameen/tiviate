@@ -85,11 +85,13 @@ jobs:
           disable-animations: true
           script: >-
             adb logcat -c; adb logcat -v time -s TestRunner:I &
-            ./gradlew :app:connectedDebugAndroidTest
+            if [ ${{ matrix.api }} -lt 26 ]; then
+            .github/scripts/tests-one-at-a-time.sh ${{ matrix.classes }} -e cable ${{ matrix.cable }} -e phone ${{ matrix.phone }};
+            else ./gradlew :app:connectedDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.cable=${{ matrix.cable }}
             -Pandroid.testInstrumentationRunnerArguments.phone=${{ matrix.phone }}
             -Pandroid.testInstrumentationRunnerArguments.class=${{ matrix.classes }}
-            -Pandroid.testInstrumentationRunnerArguments.timeout_msec=240000;
+            -Pandroid.testInstrumentationRunnerArguments.timeout_msec=240000; fi;
             status=$?;
             for n in cable-guide cable-groups cable-settings phone-guide phone-settings; do if adb pull /sdcard/$n.png $n.png; then echo "BEGIN-$n"; base64 -w 200 $n.png; echo "END-$n"; fi; done;
             exit $status

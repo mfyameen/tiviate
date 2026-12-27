@@ -22,7 +22,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests
-        run: ./gradlew :core:test :app:testDebugUnitTest
+        run: |
+          cat > "$RUNNER_TEMP/names.gradle" <<'EOF'
+          allprojects { tasks.withType(Test).configureEach {
+              testLogging { events "started", "failed" }
+              timeout = java.time.Duration.ofMinutes(15)
+          } }
+          EOF
+          ./gradlew -I "$RUNNER_TEMP/names.gradle" :core:test :app:testDebugUnitTest
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
@@ -77,10 +84,12 @@ jobs:
           profile: ${{ matrix.profile }}
           disable-animations: true
           script: >-
+            adb logcat -c; adb logcat -v time -s TestRunner:I &
             ./gradlew :app:connectedDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.cable=${{ matrix.cable }}
             -Pandroid.testInstrumentationRunnerArguments.phone=${{ matrix.phone }}
-            -Pandroid.testInstrumentationRunnerArguments.class=${{ matrix.classes }};
+            -Pandroid.testInstrumentationRunnerArguments.class=${{ matrix.classes }}
+            -Pandroid.testInstrumentationRunnerArguments.timeout_msec=240000;
             status=$?;
             for n in cable-guide cable-groups cable-settings phone-guide phone-settings; do if adb pull /sdcard/$n.png $n.png; then echo "BEGIN-$n"; base64 -w 200 $n.png; echo "END-$n"; fi; done;
             exit $status

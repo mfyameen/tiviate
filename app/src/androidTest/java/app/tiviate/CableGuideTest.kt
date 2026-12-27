@@ -2,6 +2,8 @@ package app.tiviate
 
 import android.view.KeyEvent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -62,6 +64,27 @@ class CableGuideTest {
         Thread.sleep(1_500)
         runBlocking { graph.settings.update { it.copy(guideStyle = GuideStyle.TIVIATE) } }
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("guide_cable_top") && rule.onAllNodesWithTagExists("guide_screen") }
+    }
+
+    @Test
+    fun theStyleIsChosenInSettings() {
+        rule.waitForIdle()
+        scenario.close()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        rule.waitUntil(15_000) { graph.player.engine.state.value.isPlaying }
+        rule.waitForIdle()
+        rule.openCategories()
+        rule.downUntilFocused("Settings")
+        Remote.ok()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("settings_screen") }
+        rule.onNodeWithTag("section_appearance").activate()
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("setting_guide_style") }
+        rule.onNodeWithTag("setting_guide_style").performScrollTo()
+        Thread.sleep(1_500)
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/cable-settings.png").close()
+        Thread.sleep(1_500)
+        rule.onNodeWithTag("setting_guide_style").activate()
+        rule.waitUntil(5_000) { runBlocking { graph.settings.settings.first() }.guideStyle == GuideStyle.TIVIATE }
     }
 
     @Test

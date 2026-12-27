@@ -59,6 +59,11 @@ import app.tiviate.ui.t
  */
 val LocalCableGuide = staticCompositionLocalOf { false }
 
+private val CLOCK = Regex("""\d{1,2}[:.h]\d{2}""")
+
+/** "11:49 PM" or "PM 11:49" as "11:49": the large clock has no room for AM or PM, wherever a language puts it. */
+internal fun clockOnly(time: String): String = CLOCK.find(time)?.value ?: time
+
 internal object CableStyle {
     val Background = Color(0xFF2A46D6)
     val Column = Color(0xFF2655D9)
@@ -205,7 +210,7 @@ internal fun CableGuideHeader(viewStartMs: Long, windowMs: Long, slotMs: Long, s
             if (nowInView) {
                 Column(Modifier.offset(x = nowSlotX).width(slotWidth * 0.76f).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
                     // Without AM or PM, as a cable box shows it; the full time didn't fit with the group column open.
-                    Text(formatTime(nowMs).substringBefore(' ').substringBefore('\u202f'), maxLines = 1, softWrap = false, modifier = Modifier.testTag("guide_now_time"), style = CableStyle.text(22, FontWeight.Light))
+                    Text(clockOnly(formatTime(nowMs)), maxLines = 1, softWrap = false, modifier = Modifier.testTag("guide_now_time"), style = CableStyle.text(22, FontWeight.Light))
                     Box(Modifier.padding(top = 2.dp).fillMaxWidth().height(3.dp).background(CableStyle.NowMarker))
                 }
             }

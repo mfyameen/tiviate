@@ -91,7 +91,7 @@ import app.tiviate.ui.tf
 fun GuideScreen() {
     val settings by LocalGraph.current.settings.screenSettings.collectAsStateWithLifecycle(AppSettings())
     GuideTextSize(settings) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalCableGuide provides (settings.guideStyle == app.tiviate.data.GuideStyle.CABLE)) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalCableGuide provides (app.tiviate.ui.LocalFormFactor.current == app.tiviate.ui.FormFactor.TV && settings.guideStyle == app.tiviate.data.GuideStyle.CABLE)) {
             GuideScreenBody()
         }
     }

@@ -2513,7 +2513,8 @@ private fun AppearanceSection() {
             NavRow(t("Manage groups"), { nav.push(Screen.ManageGroups(pid)) }, tag = "setting_manage_groups")
         }
         Heading(t("TV guide"))
-        ValueRow(t("Guide style"), settings.guideStyle.label, "setting_guide_style") {
+        // TVs only: the phone guide has one look.
+        if (LocalFormFactor.current == FormFactor.TV) ValueRow(t("Guide style"), settings.guideStyle.label, "setting_guide_style") {
             update { it.copy(guideStyle = app.tiviate.data.GuideStyle.entries.after(it.guideStyle)) }
         }
         ToggleRow(t("TV guide over the full-screen video"), settings.guideOverlay, { update { it.copy(guideOverlay = !it.guideOverlay) } }, tag = "setting_guide_overlay")

@@ -1,13 +1,19 @@
 package app.tiviate
 
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -69,6 +75,20 @@ class CableGuideTest {
         Thread.sleep(1_500)
         runBlocking { graph.settings.update { it.copy(guideStyle = GuideStyle.TIVIATE) } }
         rule.waitUntil(5_000) { !rule.onAllNodesWithTagExists("guide_cable_top") && rule.onAllNodesWithTagExists("guide_screen") }
+    }
+
+    /** The archive mark, the playing bars and the heart leave less room: the name gets smaller, not cut. */
+    @Test
+    fun aShortChannelNameIsNotCutByItsMarks() {
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_selected_channel") }
+        val channel = graph.player.current.value!!
+        runBlocking { graph.channels.toggleFavorite(channel.playlistId, channel.stableKey) }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_favorite") }
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNode(hasText(channel.name) and hasAnyAncestor(hasTestTag("guide_selected_channel")), useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val name = layouts.single()
+        assertEquals("the name ends in …", false, name.hasVisualOverflow || name.isLineEllipsized(name.lineCount - 1))
     }
 
     private fun bounds(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot

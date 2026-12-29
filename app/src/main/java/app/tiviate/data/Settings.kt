@@ -309,7 +309,7 @@ data class AppSettings(
     val catchupBadge: Boolean = true,
     val guideHighlight: GuideHighlight = GuideHighlight.ON_AIR,
     /** Settings → Appearance → Guide style. */
-    val guideStyle: GuideStyle = GuideStyle.TIVIATE,
+    val guideStyle: GuideStyle = if (app.tiviate.BuildConfig.CABLE_GUIDE) GuideStyle.CABLE else GuideStyle.TIVIATE,
     /** Channel list and options close after this many idle seconds; 0 = stay until closed (10 by default: owner, discussion #42). */
     val panelTimeoutSec: Int = 10,
     /** Display mode chosen for single channels ("<playlistId>:<stableKey>"), overriding [displayMode]. */

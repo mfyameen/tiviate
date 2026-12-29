@@ -58,18 +58,23 @@ jobs:
   # CONTRIBUTING.md's device checks: TV in both guide styles, Android 7 (the style shows the time) and a phone.
   emulator-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: tv-cable-a, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.AirMouseTest' }
-          - { name: tv-cable-b, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.Release0912Test,app.tiviate.Release089Test' }
-          - { name: tv-cable-settings, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.SettingsTest' }
-          - { name: tv, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.GuideLateDataTest,app.tiviate.EmptyGroupTest,app.tiviate.CableGuideTest' }
-          - { name: android7-cable-a, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.AirMouseTest' }
-          - { name: android7-cable-b, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest' }
-          - { name: phone, api: 30, target: google_apis, arch: x86_64, profile: pixel_5, cable: false, phone: true, classes: 'app.tiviate.PhoneGuideStyleTest,app.tiviate.PhoneFlowTest' }
+          - { name: cable-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 0' }
+          - { name: cable-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 1' }
+          - { name: cable-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 2' }
+          - { name: cable-4, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 3' }
+          - { name: cable-5, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 4' }
+          - { name: tiviate-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 0' }
+          - { name: tiviate-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 1' }
+          - { name: tiviate-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 2' }
+          - { name: tiviate-4, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 3' }
+          - { name: tiviate-5, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 4' }
+          - { name: android7, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.GuideTest,app.tiviate.GuideGridLookTest', list: '' }
+          - { name: phone, api: 30, target: google_apis, arch: x86_64, profile: pixel_5, cable: false, phone: true, classes: 'app.tiviate.PhoneFeaturesTest,app.tiviate.PhoneFlowTest,app.tiviate.PhoneGuideStyleTest,app.tiviate.PhoneListTest,app.tiviate.PhoneRelease089Test,app.tiviate.PhoneRelease090Test,app.tiviate.PhoneRelease0918Test,app.tiviate.PhoneRelease0924Test,app.tiviate.PhoneRelease0926Test,app.tiviate.PhoneRelease0927Test,app.tiviate.PhoneRelease0928Test,app.tiviate.PhoneReportTest', list: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -81,6 +86,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Tests on an emulator
+        env:
+          LIST_ARGS: ${{ matrix.list }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

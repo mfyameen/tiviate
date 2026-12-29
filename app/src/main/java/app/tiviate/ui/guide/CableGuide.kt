@@ -106,8 +106,9 @@ internal object CableStyle {
     }
 }
 
-/** Names up to this many letters (at the usual text size) fit the channel column on one line; longer ones take two smaller lines. */
-private const val ONE_LINE_NAME = 14
+/** About how wide a name is, in dp, at the row's 16 sp text; a little over, so that a name which seems to fit does. */
+private fun nameWidth(name: String, fontScale: Float): Float =
+    fontScale * name.sumOf { if (it.code >= 0x2E80) 16.0 else if (it.isUpperCase()) 10.0 else 7.6 }.toFloat()
 
 /** Name and number, a heart on favourites; the selected row's channel has a blue frame. */
 @Composable
@@ -121,7 +122,12 @@ internal fun CableChannelCell(channel: ChannelEntity?, isPlaying: Boolean, showN
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (channel == null) return@Row
-        val long = channel.name.length * LocalDensity.current.fontScale > ONE_LINE_NAME
+        val scale = LocalDensity.current.fontScale
+        val archive = app.tiviate.core.catchup.Catchup.supported(channel.catchupType, channel.catchupSource)
+        // What the marks and the number leave (each with its gap of 6): a name that needs more takes two smaller lines.
+        val marks = (if (archive) 22 else 0) + (if (isPlaying) 22 else 0) + (if (favorite) 20 else 0)
+        val digits = if (showNumber) 6 + 8.5f * scale * "${number ?: channel.number}".length else 0f
+        val long = nameWidth(channel.name, scale) > width.value - CableStyle.EdgeMargin.value - 10 - marks - digits
         Text(
             channel.name, modifier = Modifier.weight(1f), maxLines = if (long) 2 else 1, overflow = TextOverflow.Ellipsis,
             style = if (long) CableStyle.text(12).copy(lineHeight = 13.sp) else CableStyle.text(16),

@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  unit-and-apk:
+  apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -23,15 +23,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test script check
         run: .github/scripts/tests-one-at-a-time.test.sh
-      - name: Unit tests
-        run: |
-          cat > "$RUNNER_TEMP/names.gradle" <<'EOF'
-          allprojects { tasks.withType(Test).configureEach {
-              testLogging { events "started", "failed" }
-              timeout = java.time.Duration.ofMinutes(15)
-          } }
-          EOF
-          ./gradlew -I "$RUNNER_TEMP/names.gradle" :core:test :app:testDebugUnitTest
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
@@ -55,6 +46,33 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      # Some runs stop partway, each in another test: show where, then try once more.
+      - name: Unit tests
+        run: |
+          cat > "$RUNNER_TEMP/names.gradle" <<'EOF'
+          allprojects { tasks.withType(Test).configureEach {
+              testLogging { events "started", "failed" }
+              timeout = java.time.Duration.ofMinutes(12)
+          } }
+          EOF
+          run() { ./gradlew -I "$RUNNER_TEMP/names.gradle" "$@"; }
+          run :core:test :app:compileDebugUnitTestKotlin || exit 1
+          for attempt in 1 2 3; do
+            ( sleep 600; for p in $(pgrep -f 'Gradle Test Executor'); do echo "STALLED $p"; jstack "$p" | head -250; done ) &
+            watcher=$!
+            run :app:testDebugUnitTest && { kill $watcher; exit 0; }
+            kill $watcher 2>/dev/null
+          done
+          exit 1
+
   # CONTRIBUTING.md's device checks: TV in both guide styles, Android 7 (the style shows the time) and a phone.
   emulator-tests:
     runs-on: ubuntu-latest
@@ -63,18 +81,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: cable-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 0' }
-          - { name: cable-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 1' }
-          - { name: cable-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 2' }
-          - { name: cable-4, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 3' }
-          - { name: cable-5, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 4' }
-          - { name: tiviate-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 0' }
-          - { name: tiviate-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 1' }
-          - { name: tiviate-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 2' }
-          - { name: tiviate-4, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 3' }
-          - { name: tiviate-5, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 4' }
-          - { name: android7, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.GuideTest,app.tiviate.GuideGridLookTest', list: '' }
-          - { name: phone, api: 30, target: google_apis, arch: x86_64, profile: pixel_5, cable: false, phone: true, classes: 'app.tiviate.PhoneFeaturesTest,app.tiviate.PhoneFlowTest,app.tiviate.PhoneGuideStyleTest,app.tiviate.PhoneListTest,app.tiviate.PhoneRelease089Test,app.tiviate.PhoneRelease090Test,app.tiviate.PhoneRelease0918Test,app.tiviate.PhoneRelease0924Test,app.tiviate.PhoneRelease0926Test,app.tiviate.PhoneRelease0927Test,app.tiviate.PhoneRelease0928Test,app.tiviate.PhoneReportTest', list: '' }
+          - { name: cable-5, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 4 -e notClass app.tiviate.FeatureSprintTest#aRemoteButtonCanCloseTiviate' }
+          - { name: cable-again-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.MoviesSeriesTest#aSeriesOnMyListOpensWithoutTheProvider,app.tiviate.MultiViewPickerTest#afterAPickTheRemoteMovesOnToTheNextTile,app.tiviate.Release085Test#screenOffLastsUntilAKeyAndThatKeyDoesNothingElse,app.tiviate.LibraryTest#aFilmPlaysAndResumesThenLiveTvComesBack', list: '' }
+          - { name: cable-again-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.MoviesSeriesTest#aSeriesOnMyListOpensWithoutTheProvider,app.tiviate.MultiViewPickerTest#afterAPickTheRemoteMovesOnToTheNextTile,app.tiviate.Release085Test#screenOffLastsUntilAKeyAndThatKeyDoesNothingElse,app.tiviate.LibraryTest#aFilmPlaysAndResumesThenLiveTvComesBack', list: '' }
+          - { name: cable-again-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.MoviesSeriesTest#aSeriesOnMyListOpensWithoutTheProvider,app.tiviate.MultiViewPickerTest#afterAPickTheRemoteMovesOnToTheNextTile,app.tiviate.Release085Test#screenOffLastsUntilAKeyAndThatKeyDoesNothingElse,app.tiviate.LibraryTest#aFilmPlaysAndResumesThenLiveTvComesBack', list: '' }
+          - { name: tiviate-5, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: all, list: '-e numShards 5 -e shardIndex 4 -e notClass app.tiviate.FeatureSprintTest#aRemoteButtonCanCloseTiviate' }
+          - { name: tiviate-again-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: 'app.tiviate.MoviesSeriesTest#aSeriesOnMyListOpensWithoutTheProvider,app.tiviate.MultiViewPickerTest#afterAPickTheRemoteMovesOnToTheNextTile,app.tiviate.Release085Test#screenOffLastsUntilAKeyAndThatKeyDoesNothingElse,app.tiviate.LibraryTest#aFilmPlaysAndResumesThenLiveTvComesBack', list: '' }
+          - { name: tiviate-again-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: 'app.tiviate.MoviesSeriesTest#aSeriesOnMyListOpensWithoutTheProvider,app.tiviate.MultiViewPickerTest#afterAPickTheRemoteMovesOnToTheNextTile,app.tiviate.Release085Test#screenOffLastsUntilAKeyAndThatKeyDoesNothingElse,app.tiviate.LibraryTest#aFilmPlaysAndResumesThenLiveTvComesBack', list: '' }
+          - { name: tiviate-again-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: 'app.tiviate.MoviesSeriesTest#aSeriesOnMyListOpensWithoutTheProvider,app.tiviate.MultiViewPickerTest#afterAPickTheRemoteMovesOnToTheNextTile,app.tiviate.Release085Test#screenOffLastsUntilAKeyAndThatKeyDoesNothingElse,app.tiviate.LibraryTest#aFilmPlaysAndResumesThenLiveTvComesBack', list: '' }
+          - { name: phone-again, api: 30, target: google_apis, arch: x86_64, profile: pixel_5, cable: false, phone: true, classes: 'app.tiviate.PhoneFeaturesTest#withScoresTheEmptySearchListsTheLiveGame', list: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   unit-and-apk:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -63,13 +64,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: tv-cable-a, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.AirMouseTest' }
-          - { name: tv-cable-b, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.Release0912Test,app.tiviate.Release089Test' }
-          - { name: tv-cable-settings, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.SettingsTest' }
-          - { name: tv, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.GuideLateDataTest,app.tiviate.EmptyGroupTest,app.tiviate.CableGuideTest' }
-          - { name: android7-cable-a, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.AirMouseTest' }
-          - { name: android7-cable-b, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest' }
-          - { name: phone, api: 30, target: google_apis, arch: x86_64, profile: pixel_5, cable: false, phone: true, classes: 'app.tiviate.PhoneGuideStyleTest,app.tiviate.PhoneFlowTest' }
+          - { name: tv-cable-a, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

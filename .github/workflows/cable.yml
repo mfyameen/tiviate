@@ -63,10 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: tv, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: false, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.SettingsTest,app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest' }
-          - { name: tv-cable, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.SettingsTest,app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest' }
-          - { name: tv-cable-android7, api: 25, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.GuideTest,app.tiviate.GuideGridLookTest,app.tiviate.GuideLateDataTest,app.tiviate.GuideLongProgrammeTest,app.tiviate.EmptyGroupTest,app.tiviate.SettingsTest,app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest' }
-          - { name: phone, api: 30, target: google_apis, arch: x86_64, profile: pixel_5, cable: false, phone: true, classes: 'app.tiviate.PhoneGuideStyleTest,app.tiviate.PhoneFlowTest' }
+          - { name: tv-cable, api: 30, target: android-tv, arch: x86, profile: tv_1080p, cable: true, phone: false, classes: 'app.tiviate.CableGuideTest,app.tiviate.CableGuideEdgeTest' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

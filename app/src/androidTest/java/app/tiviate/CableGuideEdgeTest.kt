@@ -86,6 +86,9 @@ class CableGuideEdgeTest {
         openGuide()
         stillWorks()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_cable_channel") }
+        Thread.sleep(1_500)
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/cable-noguide.png").close()
+        Thread.sleep(1_500)
         org.junit.Assert.assertFalse("no time for a show that isn't known", rule.onAllNodesWithTagExists("guide_cable_times"))
         Remote.press(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) // two hours on: the slot picked there does show
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_cable_times") }
@@ -99,6 +102,9 @@ class CableGuideEdgeTest {
         openGuide()
         stillWorks()
         rule.waitUntil(5_000) { rule.onAllNodesWithTagExists("guide_cable_footer") }
+        Thread.sleep(1_500)
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap -p /sdcard/cable-largest.png").close()
+        Thread.sleep(1_500)
         fun bounds(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         org.junit.Assert.assertEquals(bounds("guide_screen").bottom, bounds("guide_cable_footer").bottom, 1f)
         org.junit.Assert.assertTrue("the preview's bar shows whole", bounds("guide_preview_channel").bottom <= bounds("guide_cable_header").top + 1f)

@@ -30,6 +30,7 @@ for t in $tests; do
     echo "$n/$total passed $t"
   else
     failed=$((failed + 1)); echo "$n/$total FAILED $t"; echo "$out" | tail -n 40
+    adb shell dumpsys window </dev/null | grep -E "mCurrentFocus|mFocusedApp" # what was in front
   fi
 done
 echo "$((total - failed))/$total passed"
